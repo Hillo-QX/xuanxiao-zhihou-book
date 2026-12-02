@@ -4,6 +4,12 @@ from pathlib import Path
 BASE = Path('/Users/hillo/Documents/deepseek-harness/default-workspace/文娱2')
 NOV = BASE / 'zh'
 TITLE = '喧嚣之后：文娱、文旅与国家资本'
+
+import uuid as _uuid, datetime as _dt
+# 稳定 UUID（同一本书），但每次构建更新 modified 时间戳，让阅读器重新读取
+BOOK_UUID = _uuid.uuid5(_uuid.NAMESPACE_URL, 'xuanxiao-zhihou/wenju').hex
+BOOK_UUID = f"{BOOK_UUID[:8]}-{BOOK_UUID[8:12]}-{BOOK_UUID[12:16]}-{BOOK_UUID[16:20]}-{BOOK_UUID[20:]}"
+MODIFIED = _dt.datetime.now(_dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 SUB = '中国特色国家资本主义如何实际运作——以文娱为观察窗口'
 AUTHOR = '观复知几'
 
@@ -55,22 +61,24 @@ nav = chr(10).join('<li><a href="s%s.xhtml">%s</a></li>' % (i, html.escape(t)) f
 nps = chr(10).join('<navPoint id="np%d" playOrder="%d"><navLabel><text>%s</text></navLabel><content src="s%s.xhtml"/></navPoint>'
   % (k, k + 2, html.escape(t), i) for k, (i, t, _) in enumerate(secs))
 
-opf = ('<?xml version="1.0" encoding="utf-8"?>'
- '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bid" xml:lang="zh-CN">'
- '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bid">urn:uuid:wenju-incentive</dc:identifier>'
- '<dc:title>%s</dc:title><dc:creator>%s</dc:creator><dc:language>zh-CN</dc:language><dc:description>%s</dc:description>'
- '<meta property="dcterms:modified">2026-11-28T00:00:00Z</meta><meta name="cover" content="cover-image"/></metadata>'
+opf = (f'<?xml version="1.0" encoding="utf-8"?>'
+ f'<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bid" xml:lang="zh-CN">'
+ f'<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bid">urn:uuid:{BOOK_UUID}</dc:identifier>'
+ f'<dc:title>{TITLE}</dc:title><dc:creator>{AUTHOR}</dc:creator><dc:language>zh-CN</dc:language>'
+ f'<dc:description>{SUB}</dc:description>'
+ f'<meta property="dcterms:modified">{MODIFIED}</meta><meta name="cover" content="cover-image"/></metadata>'
  '<manifest><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>'
  '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'
  '<item id="css" href="style.css" media-type="text/css"/>'
  '<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>'
  '<item id="cover-image" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>'
- + manifest + '</manifest><spine toc="ncx"><itemref idref="cover"/>' + spine + '</spine></package>') % (TITLE, AUTHOR, SUB)
+ + manifest + '</manifest><spine toc="ncx"><itemref idref="cover"/>' + spine + '</spine></package>')
 navdoc = ('<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" '
  'xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="zh-CN"><head><meta charset="utf-8"/><title>目录</title></head>'
  '<body><nav epub:type="toc"><h1>目录</h1><ol>' + nav + '</ol></nav></body></html>')
 ncx = ('<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="zh-CN">'
- '<head><meta name="dtb:uid" content="urn:uuid:wenju-incentive"/><meta name="dtb:depth" content="1"/></head>'
+ '<head><meta name="dtb:uid" content="urn:uuid:%s"/><meta name="dtb:depth" content="1"/></head>'
+  % BOOK_UUID +
  '<docTitle><text>%s</text></docTitle><navMap><navPoint id="np0" playOrder="1"><navLabel><text>封面</text></navLabel>'
  '<content src="cover.xhtml"/></navPoint>%s</navMap></ncx>') % (TITLE, nps)
 cont = ('<?xml version="1.0" encoding="utf-8"?><container version="1.0" '
